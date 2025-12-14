@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Grand Guide du Rhum | 60 Recettes d'Exception</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        rum: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            500: '#8c6b5d',
+                            800: '#5c4033',
+                            900: '#3e2b22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fdf8f6; }
+        ::-webkit-scrollbar-thumb { background: #d6ccc8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8c6b5d; }
+        .cocktail-card { transition: all 0.3s ease; }
+        .cocktail-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        .image-placeholder { background-color: #f2e8e5; position: relative; }
+        /* Shimmer effect for loading state */
+        .image-placeholder::after {
+            content: "";
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .image-loaded::after { display: none; }
+    </style>
+</head>
+<body class="bg-rum-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-rum-100 sticky top-0 z-40 shadow-sm/50 backdrop-blur-md bg-white/90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-center md:text-left">
+                    <h1 class="font-serif text-3xl md:text-4xl text-rum-900 font-bold tracking-tight">Le Grand Guide du Rhum</h1>
+                    <p class="text-rum-500 text-sm mt-1 italic">60 Recettes • Sélection Curatée • Édition Numérique</p>
+                </div>
+                <div class="w-full md:w-auto relative group">
+                    <input type="text" id="searchInput" aria-label="Rechercher un cocktail" placeholder="Rechercher (nom, ingrédient, goût)..." class="w-full md:w-80 pl-10 pr-4 py-2 bg-rum-50 border border-rum-100 rounded-full focus:outline-none focus:ring-2 focus:ring-rum-500/20 focus:border-rum-500 transition-all placeholder-rum-500/50 text-sm">
+                    <svg class="w-4 h-4 text-rum-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-3 justify-center md:justify-start" id="filterContainer">
+                <select id="catFilter" class="bg-white border border-rum-100 text-xs uppercase tracking-wider font-semibold text-rum-800 py-2 px-4 rounded-lg cursor-pointer hover:bg-rum-50 focus:outline-none"><option value="all">Toutes Catégories</option></select>
+                <select id="rumFilter" class="bg-white border border-rum-100 text-xs uppercase tracking-wider font-semibold text-rum-800 py-2 px-4 rounded-lg cursor-pointer hover:bg-rum-50 focus:outline-none">
+                    <option value="all">Tous Rhums</option><option value="blanc">Blanc</option><option value="ambré">Ambré / Doré</option><option value="vieux">Vieux / Añejo</option><option value="agricole">Agricole</option><option value="overproof">Overproof / Navy</option><option value="épicé">Épicé / Spiced</option>
+                </select>
+                <select id="diffFilter" class="bg-white border border-rum-100 text-xs uppercase tracking-wider font-semibold text-rum-800 py-2 px-4 rounded-lg cursor-pointer hover:bg-rum-50 focus:outline-none">
+                    <option value="all">Toutes Difficultés</option><option value="facile">Facile</option><option value="intermédiaire">Intermédiaire</option><option value="avancé">Avancé</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Table of Contents -->
+    <nav class="bg-rum-100/50 py-3 overflow-x-auto">
+        <div class="max-w-7xl mx-auto px-4 flex gap-6 text-xs font-semibold uppercase tracking-widest text-rum-800 whitespace-nowrap" id="toc"></div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full">
+        <div id="grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        <div id="noResults" class="hidden text-center py-20">
+            <div class="inline-block p-4 rounded-full bg-rum-100 mb-4">
+                <svg class="w-8 h-8 text-rum-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+            </div>
+            <h3 class="text-xl font-serif text-rum-900">Aucun cocktail trouvé</h3>
+            <p class="text-rum-500 mt-2">Essayez de modifier vos filtres ou votre recherche.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-rum-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-gray-500">
+            <div class="text-center md:text-left max-w-md">
+                <h4 class="font-serif text-rum-900 text-lg mb-2">Note de l'Expert</h4>
+                <p>Ce guide est une sélection curatée de 60 cocktails. Les images proviennent d'une banque d'images spécialisée et de générations IA pour les créations originales.</p>
+            </div>
+            <div class="text-center md:text-right">
+                <div class="mb-2">
+                    <span class="block font-serif text-xl text-rum-800">L'ABUS D'ALCOOL EST DANGEREUX POUR LA SANTÉ</span>
+                    <span class="block mt-1">À CONSOMMER AVEC MODÉRATION</span>
+                </div>
+                <p>&copy; 2024 Le Grand Guide du Rhum. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- DATA & LOGIC -->
+    <script>
+        // ---------------------------------------------------------
+        // DATA: IMAGES CURATÉES
+        // ---------------------------------------------------------
+        const cocktailImages = {
+            "Mojito": "https://www.genspark.ai/api/files/s/hVbk5elc",
+            "Daiquiri": "https://www.genspark.ai/api/files/s/8oFjbM9z",
+            "Ti' Punch": "https://www.genspark.ai/api/files/s/wvMv8pwt",
+            "Piña Colada": "https://www.genspark.ai/api/files/s/q5EPvyFJ",
+            "Cuba Libre": "https://www.genspark.ai/api/files/s/52GW6ydi",
+            "Dark 'n' Stormy": "https://www.genspark.ai/api/files/s/GeHXA2vF",
+            "Planter's Punch": "https://www.genspark.ai/api/files/s/awRL5x4y",
+            "Caïpirissima": "https://www.genspark.ai/api/files/s/XAnZ2lrf",
+            "Hemingway Special": "https://www.genspark.ai/api/files/s/WewGBcPY",
+            "Rum Old Fashioned": "https://www.genspark.ai/api/files/s/0OhPqUg9",
+            "Grog": "https://www.genspark.ai/api/files/s/lXK5mTZs",
+            "Bahama Mama": "https://www.genspark.ai/api/files/s/VjVbfs84",
+            "Rum Punch": "https://www.genspark.ai/api/files/s/InzpBxdh",
+            "Hurricane": "https://www.genspark.ai/api/files/s/kHeoXdAS",
+            "Mai Tai": "https://www.genspark.ai/api/files/s/o0Ijo1Z8",
+            "Zombie": "https://www.genspark.ai/api/files/s/sXeqnS5Q",
+            "Painkiller": "https://www.genspark.ai/api/files/s/ojsmZfl7",
+            "Blue Hawaiian": "https://www.genspark.ai/api/files/s/WkYJiJJ6",
+            "Scorpion": "https://www.genspark.ai/api/files/s/Rv7w3iGE",
+            "Navy Grog": "https://www.genspark.ai/api/files/s/bI3zYFsO",
+            "Fog Cutter": "https://www.genspark.ai/api/files/s/3tT9pEVm",
+            "Jungle Bird": "https://www.genspark.ai/api/files/s/AZvWh76q",
+            "Saturn": "https://www.genspark.ai/api/files/s/BJsEQY4I",
+            "Three Dots and a Dash": "https://www.genspark.ai/api/files/s/vvLqJvIp",
+            "Pearl Diver": "https://www.genspark.ai/api/files/s/oFYbJenZ",
+            "Suffering Bastard": "https://www.genspark.ai/api/files/s/oLqP0Fbv",
+            "Mojito Royal": "https://www.genspark.ai/api/files/s/58fwtRih",
+            "Rum Runner": "https://www.genspark.ai/api/files/s/n4zNLOxs",
+            "Swimming Pool": "https://www.genspark.ai/api/files/s/3sdORBax",
+            "El Presidente": "https://www.genspark.ai/api/files/s/rsXjPP4C",
+            "Bermuda Rum Swizzle": "https://www.genspark.ai/api/files/s/Aijhl09d",
+            "Rum Sour": "https://www.genspark.ai/api/files/s/m56ayVSu",
+            "Rum Rickey": "https://www.genspark.ai/api/files/s/kN6nVwat",
+            "Canchanchara": "https://www.genspark.ai/api/files/s/efesaGZ9",
+            "Queen's Park Swizzle": "https://www.genspark.ai/api/files/s/tVxVstzt",
+            "Bumbo": "https://www.genspark.ai/api/files/s/j0JlWCzY",
+            "Anejo Highball": "https://www.genspark.ai/api/files/s/T4Pwx2Mv",
+            "Kingston Negroni": "https://www.genspark.ai/api/files/s/zrhS9Qzh",
+            "Corn 'n' Oil": "https://www.genspark.ai/api/files/s/h58pg6pe",
+            "Rum Manhattan": "https://www.genspark.ai/api/files/s/U0kJHN9d",
+            "Spiced Pear Rum Cocktail": "https://www.genspark.ai/api/files/s/FtZtxxVT",
+            "Rum & Tonic": "https://www.genspark.ai/api/files/s/0PrLkuan",
+            "Black Pearl": "https://www.genspark.ai/api/files/s/Uzlp8x6Q",
+            "Rum Basil Smash": "https://www.genspark.ai/api/files/s/XTjglf3Z",
+            "Gold Rush Rum": "https://www.genspark.ai/api/files/s/8LjadWbT",
+            "Rum Cobbler": "https://www.genspark.ai/api/files/s/Ylz0YuU3",
+            "Ponche Crema": "https://www.genspark.ai/api/files/s/wX7lZ655",
+            "Fish House Punch": "https://www.genspark.ai/api/files/s/bgkQg3d7",
+            "Caribbean Rum Punch": "https://www.genspark.ai/api/files/s/InzpBxdh",
+            "Milk Punch": "https://www.genspark.ai/api/files/s/wRVhsQKx",
+            "Chief Lapu Lapu": "https://www.genspark.ai/api/files/s/2YlliPh0",
+            "Sunset Agricole": "https://www.genspark.ai/api/files/s/0ugeiit2",
+            "Midnight Spice": "https://www.genspark.ai/api/files/s/mkGcT9Na",
+            "Jardin de Canne": "https://www.genspark.ai/api/files/s/kdDkb6Gi",
+            "Caraïbe Noir": "https://www.genspark.ai/api/files/s/960Przr4",
+            "Tropique Givré": "https://www.genspark.ai/api/files/s/7PyGWHE9",
+            "Pirate's Secret": "https://www.genspark.ai/api/files/s/TfjM4VS6",
+            "Éclat Tropical": "https://www.genspark.ai/api/files/s/MRZiNVrK",
+            "Rhum des Îles Mystiques": "https://www.genspark.ai/api/files/s/fUm7UhNJ"
+        };
+
+        // ---------------------------------------------------------
+        // DATA: 60 COCKTAILS
+        // ---------------------------------------------------------
+        const categories = ["Classiques Incontournables", "Tiki & Exotiques", "Long Drinks & Highballs", "Modernes & Contemporains", "Punchs & Grands Formats", "Créations Originales"];
+
+        const cocktails = [
+            // --- 1. CLASSIQUES ---
+            { name: "Mojito", cat: 0, rum: "blanc", glass: "highball", garnish: "menthe et citron vert", diff: "intermédiaire", ml: [50, 25, 20, "top"], ings: ["Rhum Blanc (Cubain)", "Jus de citron vert", "Sirop de sucre", "Eau gazeuse", "6-8 feuilles de menthe"], method: "Build / Pilonner légèrement menthe et sucre.", taste: "Frais, herbacé, acidulé.", tags: ["menthe", "été", "cubain", "bulle"] },
+            { name: "Daiquiri", cat: 0, rum: "blanc", glass: "coupe", garnish: "citron vert", diff: "facile", ml: [60, 30, 15], ings: ["Rhum Blanc", "Jus de citron vert", "Sirop de sucre"], method: "Shake / Double filtration.", taste: "Sec, acidulé, pur.", tags: ["sour", "cubain", "essentiel"] },
+            { name: "Ti' Punch", cat: 0, rum: "agricole", glass: "rocks", garnish: "zeste de citron vert", diff: "facile", ml: [50, 10], ings: ["Rhum Agricole Blanc (50°)", "Sirop de sucre de canne", "1 rondelle de citron vert"], method: "Build / Presser le citron ('pressé-lâché').", taste: "Puissant, végétal, brut.", tags: ["antilles", "fort", "agricole"] },
+            { name: "Mai Tai", cat: 0, rum: "vieux", glass: "rocks", garnish: "menthe et citron", diff: "avancé", ml: [60, 15, 15, 15, 10], ings: ["Rhum (Blend Jamaïque/Martinique)", "Jus de citron vert", "Dry Curacao", "Sirop d'orgeat", "Sirop de sucre"], method: "Shake / Servir sur glace pilée.", taste: "Complexe, noisette, fruité.", tags: ["tiki", "amande", "légendaire"] },
+            { name: "Piña Colada", cat: 0, rum: "blanc", glass: "hurricane", garnish: "tranche d'ananas", diff: "facile", ml: [50, 90, 30], ings: ["Rhum Blanc", "Jus d'ananas", "Crème de coco"], method: "Blend / Mixer avec de la glace.", taste: "Crémeux, tropical, sucré.", tags: ["coco", "vacances", "cremeux"] },
+            { name: "Hemingway Special", cat: 0, rum: "blanc", glass: "coupe", garnish: "citron vert", diff: "intermédiaire", ml: [60, 15, 40, 10], ings: ["Rhum Blanc", "Maraschino", "Jus de pamplemousse", "Jus de citron vert"], method: "Shake / Double filtration.", taste: "Sec, acidulé, fruité.", tags: ["daidiri", "papa doble", "pamplemousse"] },
+            { name: "El Presidente", cat: 0, rum: "blanc", glass: "coupe", garnish: "zeste d'orange", diff: "intermédiaire", ml: [45, 20, 10, 5], ings: ["Rhum Blanc", "Vermouth Blanc", "Dry Curacao", "Grenadine"], method: "Stir.", taste: "Élégant, vineux, subtil.", tags: ["cubain", "aperitif", "classe"] },
+            { name: "Caïpirissima", cat: 0, rum: "blanc", glass: "rocks", garnish: "quartiers de citron vert", diff: "facile", ml: [60, "1/2", 20], ings: ["Rhum Blanc", "Citron vert (en dés)", "Sucre blanc"], method: "Build / Pilonner citron et sucre.", taste: "Acide, puissant, granuleux.", tags: ["bresil", "variant", "frais"] },
+            { name: "Mary Pickford", cat: 0, rum: "blanc", glass: "coupe", garnish: "cerise au marasquin", diff: "intermédiaire", ml: [50, 50, 10, 5], ings: ["Rhum Blanc", "Jus d'ananas", "Maraschino", "Grenadine"], method: "Shake.", taste: "Fruité, doux, rose.", tags: ["prohibition", "ananas", "doux"] },
+            { name: "Canchanchara", cat: 0, rum: "ambré", glass: "rocks", garnish: "citron vert", diff: "facile", ml: [50, 20, 20], ings: ["Rhum", "Jus de citron vert", "Sirop de miel"], method: "Build ou Shake.", taste: "Mielleux, rustique, acidulé.", tags: ["trinidad", "miel", "historique"] },
+            { name: "Bacardi Cocktail", cat: 0, rum: "blanc", glass: "coupe", garnish: "citron vert", diff: "facile", ml: [60, 20, 10], ings: ["Rhum Blanc", "Jus de citron vert", "Grenadine"], method: "Shake.", taste: "Similaire au Daiquiri mais plus rond.", tags: ["grenadine", "rose", "classique"] },
+            { name: "Between the Sheets", cat: 0, rum: "blanc", glass: "coupe", garnish: "zeste de citron", diff: "intermédiaire", ml: [30, 30, 30, 10], ings: ["Rhum Blanc", "Cognac", "Triple Sec", "Jus de citron vert"], method: "Shake.", taste: "Puissant, sec, complexe.", tags: ["fort", "cognac", "sour"] },
+
+            // --- 2. TIKI ---
+            { name: "Zombie", cat: 1, rum: "overproof", glass: "tiki", garnish: "menthe et fruits", diff: "avancé", ml: [45, 45, 30, 20, 15, 15, 5], ings: ["Rhum Puerto Rico", "Rhum Jamaïque", "Rhum 151", "Jus citron vert", "Falernum", "Jus pamplemousse", "Cannelle"], method: "Blend.", taste: "Très fort, épicé, complexe.", tags: ["mortel", "feu", "151"] },
+            { name: "Painkiller", cat: 1, rum: "vieux", glass: "tiki", garnish: "noix de muscade râpée", diff: "facile", ml: [60, 120, 30, 30], ings: ["Rhum Navy", "Jus d'ananas", "Jus d'orange", "Crème de coco"], method: "Shake.", taste: "Riche, fruité, dessert.", tags: ["bvi", "coco", "doux"] },
+            { name: "Jungle Bird", cat: 1, rum: "vieux", glass: "rocks", garnish: "feuille d'ananas", diff: "intermédiaire", ml: [45, 20, 45, 15, 15], ings: ["Rhum Noir", "Campari", "Jus d'ananas", "Jus de citron vert", "Sirop de sucre"], method: "Shake.", taste: "Amer-doux, complexe, tropical.", tags: ["amer", "campari", "moderne-tiki"] },
+            { name: "Navy Grog", cat: 1, rum: "vieux", glass: "rocks", garnish: "tranche de citron", diff: "avancé", ml: [30, 30, 30, 20, 20, 20], ings: ["Rhum Clair", "Rhum Foncé", "Rhum Demerara", "Jus pamplemousse", "Jus citron vert", "Miel"], method: "Shake.", taste: "Puissant, acidulé, viril.", tags: ["donn beach", "fort", "miel"] },
+            { name: "Fog Cutter", cat: 1, rum: "blanc", glass: "tiki", garnish: "brin de menthe", diff: "avancé", ml: [60, 30, 15, 60, 30, 15], ings: ["Rhum Blanc", "Cognac", "Gin", "Jus d'orange", "Jus de citron", "Orgeat"], method: "Shake / Flotteur de Sherry.", taste: "Multispiritueux, acidulé, sec.", tags: ["complexe", "sherry", "tiki"] },
+            { name: "Scorpion", cat: 1, rum: "blanc", glass: "bol", garnish: "fleur comestible", diff: "intermédiaire", ml: [60, 10, 30, 60, 15], ings: ["Rhum Blanc", "Cognac", "Jus de citron", "Jus d'orange", "Orgeat"], method: "Shake.", taste: "Fruité, amande, traître.", tags: ["partage", "bol", "fruité"] },
+            { name: "Hurricane", cat: 1, rum: "vieux", glass: "hurricane", garnish: "tranche d'orange et cerise", diff: "facile", ml: [60, 60, 30, 30, 15], ings: ["Rhum Foncé", "Rhum Blanc", "Jus passion", "Jus d'orange", "Jus citron vert"], method: "Shake.", taste: "Très fruité, sucré.", tags: ["nola", "passion", "rouge"] },
+            { name: "Three Dots and a Dash", cat: 1, rum: "vieux", glass: "coupe", garnish: "trois cerises sur pic", diff: "avancé", ml: [45, 15, 15, 15, 15, 5], ings: ["Rhum Ambré", "Rhum Demerara", "Jus citron vert", "Jus d'orange", "Miel", "Falernum"], method: "Blend.", taste: "Épicé, complexe, guerrier.", tags: ["morse", "guerre", "epices"] },
+            { name: "Missionary's Downfall", cat: 1, rum: "blanc", glass: "coupe", garnish: "menthe fraîche", diff: "avancé", ml: [45, 15, 45, 60, "15 feuilles"], ings: ["Rhum Blanc", "Liqueur de Pêche", "Jus citron vert", "Jus d'ananas", "Menthe"], method: "Blend.", taste: "Frais, herbacé, léger.", tags: ["blend", "menthe", "frais"] },
+            { name: "Rum Runner", cat: 1, rum: "vieux", glass: "hurricane", garnish: "tranche d'ananas", diff: "intermédiaire", ml: [30, 30, 30, 30, 30, 10], ings: ["Rhum Noir", "Rhum Blanc", "Liqueur Banane", "Liqueur Mûre", "Jus d'orange", "Grenadine"], method: "Shake.", taste: "Bonbon, fruité, nostalgique.", tags: ["banane", "floride", "sucré"] },
+            { name: "Pearl Diver", cat: 1, rum: "vieux", glass: "coupe", garnish: "fleur d'orchidée", diff: "avancé", ml: [45, 15, 15, 30, 15], ings: ["Rhum Cubain", "Rhum Demerara", "Jus citron vert", "Jus d'orange", "Gardenia Mix"], method: "Blend.", taste: "Beurré, épicé, soyeux.", tags: ["beurre", "complexe", "cinema"] },
+            { name: "Chief Lapu Lapu", cat: 1, rum: "vieux", glass: "tiki", garnish: "tranche d'orange", diff: "intermédiaire", ml: [45, 30, 45, 90, 30], ings: ["Rhum Foncé", "Rhum Blanc", "Sirop Passion", "Jus d'orange", "Jus de citron"], method: "Shake.", taste: "Acidulé, passion, grand format.", tags: ["passion", "agrumes", "chef"] },
+
+            // --- 3. LONG DRINKS ---
+            { name: "Cuba Libre", cat: 2, rum: "ambré", glass: "highball", garnish: "quartier de citron vert", diff: "facile", ml: [50, 10, 120], ings: ["Rhum Cubain", "Jus de citron vert", "Cola"], method: "Build.", taste: "Sucré, caramel, facile.", tags: ["cola", "fête", "étudiant", "bulle"] },
+            { name: "Dark 'n' Stormy", cat: 2, rum: "vieux", glass: "highball", garnish: "tranche de citron vert", diff: "facile", ml: [60, 100, 15], ings: ["Rhum Black Seal", "Ginger Beer", "Jus de citron vert"], method: "Build.", taste: "Épicé, gingembre, profond.", tags: ["gingembre", "bermudes", "epice", "bulle"] },
+            { name: "Rum Collins", cat: 2, rum: "blanc", glass: "highball", garnish: "tranche de citron", diff: "facile", ml: [60, 30, 15, "top"], ings: ["Rhum Blanc", "Jus de citron jaune", "Sirop de sucre", "Eau gazeuse"], method: "Shake & Top.", taste: "Limonade rafraîchissante.", tags: ["frais", "été", "bulle"] },
+            { name: "Mojito Royal", cat: 2, rum: "vieux", glass: "flute", garnish: "menthe fraîche", diff: "intermédiaire", ml: [45, 20, 15, "top"], ings: ["Rhum Vieux", "Jus de citron vert", "Sucre", "Champagne", "Menthe"], method: "Build / Toper au Champagne.", taste: "Luxueux, pétillant, herbacé.", tags: ["champagne", "luxe", "fête", "bulle"] },
+            { name: "Anejo Highball", cat: 2, rum: "vieux", glass: "highball", garnish: "zeste d'orange", diff: "facile", ml: [45, 15, 10, "top"], ings: ["Rhum Vieux", "Orange Curacao", "Jus de citron vert", "Ginger Beer"], method: "Build.", taste: "Équilibré, épicé, rafraîchissant.", tags: ["classy", "gingembre", "orange", "bulle"] },
+            { name: "Rum & Tonic", cat: 2, rum: "agricole", glass: "highball", garnish: "citron vert", diff: "facile", ml: [50, 120], ings: ["Rhum Agricole", "Tonic Water Premium"], method: "Build.", taste: "Sec, amer, végétal.", tags: ["simple", "amer", "sec", "bulle"] },
+            { name: "Wray & Ting", cat: 2, rum: "overproof", glass: "highball", garnish: "zeste de pamplemousse", diff: "facile", ml: [45, 120], ings: ["Wray & Nephew", "Ting (Soda Pamplemousse)"], method: "Build.", taste: "Funk jamaïcain, pamplemousse sucré.", tags: ["jamaique", "soda", "culte", "bulle"] },
+            { name: "Air Mail", cat: 2, rum: "ambré", glass: "highball", garnish: "timbres poste (non comestible) ou citron", diff: "intermédiaire", ml: [30, 15, 15, "top"], ings: ["Rhum Ambré", "Jus de citron vert", "Miel", "Champagne"], method: "Shake & Top.", taste: "Mielleux, vif, pétillant.", tags: ["postal", "champagne", "miel", "bulle"] },
+            { name: "Bumbo", cat: 2, rum: "épicé", glass: "tasse", garnish: "bâton de cannelle", diff: "facile", ml: [60, 30, 15, "pincée"], ings: ["Rhum", "Eau", "Sucre", "Muscade/Cannelle"], method: "Build.", taste: "Aqueux, épicé, historique.", tags: ["pirate", "grog", "vieux"] },
+            { name: "Palmetto", cat: 2, rum: "vieux", glass: "coupe", garnish: "zeste d'orange", diff: "intermédiaire", ml: [45, 45, 2], ings: ["Rhum Vieux", "Vermouth Rouge", "Bitters Orange"], method: "Stir.", taste: "Comme un Manhattan au rhum.", tags: ["spirit-forward", "soirée", "amer"] },
+
+            // --- 4. MODERNES ---
+            { name: "Old Cuban", cat: 3, rum: "vieux", glass: "coupe", garnish: "feuille de menthe", diff: "intermédiaire", ml: [45, 25, 30, 2, "top"], ings: ["Rhum Vieux", "Jus de citron vert", "Sucre", "Angostura", "Champagne", "Menthe"], method: "Shake & Top.", taste: "Raffiné, complexe, festif.", tags: ["audrey saunders", "luxe", "menthe", "bulle"] },
+            { name: "Right Hand", cat: 3, rum: "vieux", glass: "coupe", garnish: "cerise au marasquin", diff: "intermédiaire", ml: [45, 20, 20, 2], ings: ["Rhum Vieux", "Vermouth Rouge", "Campari", "Mole Bitters"], method: "Stir.", taste: "Amer, chocolaté, profond.", tags: ["negroni-twist", "amer", "nuit"] },
+            { name: "Rum Old Fashioned", cat: 3, rum: "vieux", glass: "rocks", garnish: "zeste d'orange", diff: "intermédiaire", ml: [60, 5, 3], ings: ["Rhum Vieux", "Sirop de canne", "Angostura"], method: "Stir.", taste: "Le goût pur du rhum sublimé.", tags: ["degustation", "sec", "bois"] },
+            { name: "Kingston Negroni", cat: 3, rum: "vieux", glass: "rocks", garnish: "zeste d'orange", diff: "facile", ml: [30, 30, 30], ings: ["Rhum Jamaïcain", "Campari", "Vermouth Rouge"], method: "Stir.", taste: "Funk, amer, herbal.", tags: ["jamaique", "aperitif", "amer"] },
+            { name: "Treacle", cat: 3, rum: "vieux", glass: "rocks", garnish: "jus de pomme float", diff: "intermédiaire", ml: [60, 10, 15], ings: ["Rhum Foncé", "Sirop de sucre", "Jus de pomme (frais)"], method: "Build.", taste: "Boisé, pomme fraîche.", tags: ["dick bradsell", "anglais", "sec"] },
+            { name: "Hotel Nacional", cat: 3, rum: "ambré", glass: "coupe", garnish: "tranche d'ananas", diff: "intermédiaire", ml: [45, 15, 45, 10], ings: ["Rhum Cubain", "Liqueur Abricot", "Jus d'ananas", "Jus de citron vert"], method: "Shake.", taste: "Fruité, abricoté, mousseux.", tags: ["cuba", "abricot", "élégant"] },
+            { name: "Queen's Park Swizzle", cat: 3, rum: "vieux", glass: "highball", garnish: "bouquet de menthe", diff: "intermédiaire", ml: [60, 20, 20, 15, 4], ings: ["Rhum Demerara", "Jus de citron vert", "Sucre", "Menthe", "Angostura"], method: "Swizzle.", taste: "Froid, complexe, dégradé de couleurs.", tags: ["trinidad", "swizzle", "glace"] },
+            { name: "Corn 'n' Oil", cat: 3, rum: "vieux", glass: "rocks", garnish: "zeste de citron vert", diff: "facile", ml: [60, 15, 10], ings: ["Rhum Black Strap", "Falernum", "Jus de citron vert"], method: "Build.", taste: "Épices, clou de girofle, mélasse.", tags: ["barbade", "etrange", "noir"] },
+            { name: "Millionaire", cat: 3, rum: "vieux", glass: "coupe", garnish: "zeste de citron", diff: "avancé", ml: [60, 20, 20, 15, 10], ings: ["Rhum Jamaïcain", "Sloe Gin", "Liqueur Abricot", "Jus citron vert", "Grenadine"], method: "Shake.", taste: "Riche, fruits rouges, complexe.", tags: ["riche", "rouge", "fruité"] },
+            { name: "Barracuda", cat: 3, rum: "ambré", glass: "highball", garnish: "tranche d'ananas", diff: "intermédiaire", ml: [45, 15, 60, 10, "top"], ings: ["Rhum Or", "Galliano", "Jus d'ananas", "Jus de citron vert", "Champagne"], method: "Shake & Top.", taste: "Herbacé, tropical, pétillant.", tags: ["iba", "galliano", "disco", "bulle"] },
+
+            // --- 5. PUNCHS ---
+            { name: "Planter's Punch", cat: 4, rum: "vieux", glass: "highball", garnish: "tranche d'orange et cerise", diff: "facile", ml: [90, 30, 10, 30, 4], ings: ["Rhum Jamaïcain", "Jus citron vert", "Grenadine", "Sucre", "Angostura"], method: "Shake.", taste: "Classique, fruité, adaptable.", tags: ["fête", "classique", "fruité"] },
+            { name: "Fish House Punch", cat: 4, rum: "ambré", glass: "bol", garnish: "rondelle de citron", diff: "avancé", ml: [45, 30, 15, 15, 30], ings: ["Rhum Jamaïcain", "Cognac", "Liqueur Pêche", "Jus citron", "Thé noir"], method: "Build (bol).", taste: "Traître, historique, pêche.", tags: ["usa", "histoire", "bol"] },
+            { name: "Rhum Arrangé", cat: 4, rum: "agricole", glass: "bocal", garnish: "fruits macérés", diff: "facile", ml: [1000, 100, "QS"], ings: ["Rhum Agricole 50°", "Sirop de canne", "Fruits/Épices"], method: "Maceration.", taste: "Dépend des fruits, puissant.", tags: ["maison", "patience", "creole"] },
+            { name: "Ti' Punch Vieux", cat: 4, rum: "vieux", glass: "rocks", garnish: "zeste d'orange", diff: "facile", ml: [50, 10], ings: ["Rhum Vieux", "Sirop de canne", "Zeste d'orange"], method: "Build.", taste: "Boisé, rond, digestif.", tags: ["digestif", "agricole", "noble"] },
+            { name: "Grog", cat: 4, rum: "ambré", glass: "tasse", garnish: "bâton de cannelle", diff: "facile", ml: [45, 15, 15, 100], ings: ["Rhum Ambré", "Jus de citron", "Miel", "Eau chaude"], method: "Build.", taste: "Réconfortant, médicinal, chaud.", tags: ["hiver", "chaud", "malade"] },
+            { name: "Sangree", cat: 4, rum: "vieux", glass: "coupe", garnish: "noix de muscade", diff: "intermédiaire", ml: [60, 15, 10, 30], ings: ["Rhum (ou Gin)", "Sucre", "Eau", "Porto"], method: "Stir.", taste: "Vineux, épicé, ancien.", tags: ["18e siecle", "vin", "doux"] },
+            { name: "Bermuda Rum Swizzle", cat: 4, rum: "vieux", glass: "highball", garnish: "tranche d'orange", diff: "intermédiaire", ml: [60, 60, 60, 15, 5], ings: ["Rhum Gosling's", "Jus d'orange", "Jus d'ananas", "Falernum", "Bitters"], method: "Swizzle.", taste: "L'autre cocktail des Bermudes.", tags: ["swizzle", "bermudes", "jus"] },
+            { name: "Milk Punch", cat: 4, rum: "vieux", glass: "rocks", garnish: "noix de muscade", diff: "avancé", ml: [60, 30, 30, 60], ings: ["Rhum & Brandy", "Jus de citron", "Sucre/Épices", "Lait entier"], method: "Batch.", taste: "Soyeux, translucide, complexe.", tags: ["chef", "clair", "technique"] },
+
+            // --- 6. CRÉATIONS ---
+            { name: "L'Or Noir", cat: 5, rum: "vieux", glass: "coupe", garnish: "grain de café", diff: "intermédiaire", ml: [50, 15, 10, 2], ings: ["Rhum Vieux 7 ans", "Liqueur de café", "Sirop de vanille", "Bitters Chocolat"], method: "Stir.", taste: "Dessert, café, profond.", tags: ["digestif", "café", "original"], isOriginal: true },
+            { name: "Brise Céleste", cat: 5, rum: "blanc", glass: "highball", garnish: "ruban de concombre", diff: "facile", ml: [45, 20, 15, "top"], ings: ["Rhum Blanc", "St-Germain", "Jus citron vert", "Tonic"], method: "Build.", taste: "Floral, léger, aérien.", tags: ["été", "fleurs", "original", "bulle"], isOriginal: true },
+            { name: "Le Corsaire Rouge", cat: 5, rum: "épicé", glass: "rocks", garnish: "fleur d'hibiscus", diff: "intermédiaire", ml: [60, 20, 15, 40], ings: ["Rhum Épicé", "Sirop Hibiscus", "Jus citron vert", "Ginger Beer"], method: "Shake & Top.", taste: "Épicé, floral, rouge vif.", tags: ["hibiscus", "épicé", "original", "bulle"], isOriginal: true },
+            { name: "Velours Épicé", cat: 5, rum: "ambré", glass: "coupe", garnish: "bordure cannelle", diff: "avancé", ml: [50, 20, 15, 15], ings: ["Rhum Ambré", "Liqueur Poire", "Jus citron jaune", "Sirop Cannelle"], method: "Shake.", taste: "Automnal, poire, chaleureux.", tags: ["automne", "poire", "original"], isOriginal: true },
+            { name: "Jardin de Canne", cat: 5, rum: "agricole", glass: "rocks", garnish: "feuille de basilic", diff: "intermédiaire", ml: [50, 20, 15, 5], ings: ["Rhum Agricole", "Jus citron vert", "Sirop de canne", "Chartreuse Verte"], method: "Shake.", taste: "Herbacé, puissant, vert.", tags: ["herbes", "agricole", "original"], isOriginal: true },
+            { name: "Nuit à La Havane", cat: 5, rum: "vieux", glass: "rocks", garnish: "fumée et orange", diff: "avancé", ml: [60, 5, 5, "fumée"], ings: ["Rhum Cubain", "Sirop d'érable", "Bitters Tabac", "Fumée bois"], method: "Stir / Fumer.", taste: "Fumé, boisé, sec.", tags: ["fumé", "cigare", "original"], isOriginal: true },
+            { name: "Eclipse Solaire", cat: 5, rum: "overproof", glass: "tiki", garnish: "fruit de la passion", diff: "intermédiaire", ml: [30, 30, 30, 30, 10], ings: ["Rhum Overproof", "Rhum Coco", "Jus de carotte", "Jus d'orange", "Curcuma"], method: "Shake.", taste: "Terreux, tropical, surprenant.", tags: ["légume", "santé", "original"], isOriginal: true },
+            { name: "L'Alchimiste", cat: 5, rum: "vieux", glass: "coupe", garnish: "fleur de sureau", diff: "avancé", ml: [45, 15, 15, 15], ings: ["Rhum Vieux", "Vermouth Dry", "Suze", "St-Germain"], method: "Stir.", taste: "Amer, complexe, apéritif.", tags: ["amer", "complexe", "original"], isOriginal: true }
+        ];
+
+        // ---------------------------------------------------------
+        // HYBRID IMAGE GENERATOR (Static + AI Fallback)
+        // ---------------------------------------------------------
+        function getRealImageUrl(c, retryAttempt = 0) {
+            // STRATÉGIE HYBRIDE :
+            // 1. D'abord, on vérifie si une image curatée (haute qualité) existe pour ce cocktail.
+            //    On ne l'utilise qu'au premier essai (retryAttempt === 0) pour éviter les boucles si le lien est mort.
+            if (retryAttempt === 0 && cocktailImages[c.name]) {
+                return cocktailImages[c.name];
+            }
+
+            // 2. Si pas d'image curatée, OU si l'image curatée a échoué (retryAttempt > 0),
+            //    on bascule sur la génération IA photoréaliste (Pollinations).
+            
+            // Enhanced prompt for cinematic quality
+            const glassType = c.glass === 'coupe' ? 'vintage cocktail coupe glass' : 
+                              c.glass === 'rocks' ? 'crystal lowball rocks glass' :
+                              c.glass === 'tiki' ? 'ceramic tiki mug' :
+                              c.glass === 'highball' ? 'tall crystal highball glass' : c.glass + ' glass';
+            
+            // "Cinematic shot of [Cocktail Name] in a [Glass], [Garnish] garnish, moody bar lighting, 8k, photorealistic"
+            const prompt = `cinematic shot of ${c.name} cocktail in a ${glassType}, garnished with ${c.garnish}, sitting on a dark wooden bar counter, moody ambient lighting, shallow depth of field, 8k resolution, highly detailed photorealistic masterpiece`;
+            
+            // Seed base + retry modifier to force new generation
+            const baseSeed = c.name.split('').reduce((a,b)=>a+b.charCodeAt(0),0);
+            const seed = baseSeed + (retryAttempt * 1000);
+            
+            return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=400&height=400&nologo=true&seed=${seed}&model=flux`;
+        }
+
+        function handleImageError(img) {
+            const maxRetries = 2;
+            const currentRetry = parseInt(img.getAttribute('data-retry') || '0');
+            const cocktailName = img.getAttribute('alt');
+            
+            // Find the cocktail object to regenerate URL
+            const cocktail = cocktails.find(c => c.name === cocktailName);
+            if (!cocktail) return;
+
+            if (currentRetry < maxRetries) {
+                // Retry logic:
+                // If it was a static image (retry 0 -> 1), this will now switch to AI generation.
+                // If it was AI (retry 1 -> 2), this will try a new seed.
+                const nextRetry = currentRetry + 1;
+                img.setAttribute('data-retry', nextRetry);
+                console.log(`Retrying image for ${cocktailName} (Attempt ${nextRetry})`);
+                
+                // Small delay to avoid hammering API
+                setTimeout(() => {
+                    img.src = getRealImageUrl(cocktail, nextRetry);
+                }, 1000); // reduced delay slightly for better ux
+            } else {
+                // FALLBACK: High quality generic cocktail image from Unsplash
+                // This ensures we NEVER have a broken image icon.
+                console.log(`Fallback for ${cocktailName}`);
+                img.src = 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=400&q=80';
+                img.classList.add('image-loaded'); // Stop shimmer
+                img.onerror = null; // Stop infinite loop
+            }
+        }
+
+        function handleImageLoad(img) {
+            img.classList.add('image-loaded');
+            img.parentElement.classList.remove('image-placeholder');
+        }
+
+        // ---------------------------------------------------------
+        // APP LOGIC
+        // ---------------------------------------------------------
+        const grid = document.getElementById('grid');
+        const searchInput = document.getElementById('searchInput');
+        const toc = document.getElementById('toc');
+        const filters = { cat: document.getElementById('catFilter'), rum: document.getElementById('rumFilter'), diff: document.getElementById('diffFilter') };
+        const noResults = document.getElementById('noResults');
+
+        categories.forEach((c, i) => {
+            const btn = document.createElement('button');
+            btn.className = "px-4 py-1 hover:text-rum-500 transition-colors focus:outline-none";
+            btn.textContent = c;
+            btn.onclick = () => { filters.cat.value = i; filters.cat.dispatchEvent(new Event('change')); document.getElementById('filterContainer').scrollIntoView({behavior: 'smooth'}); };
+            toc.appendChild(btn);
+        });
+
+        categories.forEach((c, i) => { const opt = document.createElement('option'); opt.value = i; opt.textContent = c; filters.cat.appendChild(opt); });
+
+        function renderCard(c) {
+            const div = document.createElement('div');
+            div.className = "cocktail-card bg-white rounded-xl overflow-hidden border border-rum-100 flex flex-col h-full shadow-sm hover:shadow-xl";
+            const originalBadge = c.isOriginal ? `<div class="absolute top-3 right-3 bg-rum-800 text-white text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider z-10 shadow-md">Création Originale</div>` : '';
+            const tagsHtml = c.tags.map(t => `<span class="inline-block bg-rum-50 text-rum-500 text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wide mr-1 mb-1 border border-rum-100">#${t}</span>`).join('');
+            const ingredientsHtml = c.ings.map((ing, idx) => {
+                const qty = Array.isArray(c.ml) ? c.ml[idx] : "";
+                const qtyDisplay = (typeof qty === 'number') ? `${qty} ml` : qty;
+                return `<li class="flex justify-between text-sm py-1 border-b border-dashed border-rum-100 last:border-0"><span class="text-slate-700">${ing}</span><span class="font-mono text-rum-500 text-xs">${qtyDisplay}</span></li>`;
+            }).join('');
+
+            div.innerHTML = `
+                <div class="h-64 bg-gray-100 relative overflow-hidden group image-placeholder">
+                    ${originalBadge}
+                    <img src="${getRealImageUrl(c)}" 
+                         alt="${c.name}" 
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-0 transition-opacity duration-500" 
+                         loading="lazy"
+                         onload="this.classList.remove('opacity-0'); handleImageLoad(this)"
+                         onerror="handleImageError(this)">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-60 pointer-events-none"></div>
+                </div>
+                <div class="p-6 flex-grow flex flex-col relative">
+                    <div class="absolute -top-6 right-6 bg-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg border border-rum-100 text-lg z-20" title="Verre: ${c.glass}">
+                        ${c.glass === 'coupe' ? '🍸' : c.glass === 'tiki' ? '🗿' : c.glass === 'highball' ? '🥤' : '🥃'}
+                    </div>
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-bold text-rum-500 uppercase tracking-widest">${categories[c.cat]}</span>
+                        <div class="flex gap-1 text-[10px] text-rum-300">
+                            ${Array(3).fill(0).map((_,i) => `<span class="${i < (c.diff==='facile'?1:c.diff==='intermédiaire'?2:3) ? 'text-rum-500':'text-gray-200'}">●</span>`).join('')}
+                        </div>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-slate-900 mb-1 leading-tight">${c.name}</h3>
+                    <p class="text-xs text-slate-500 mb-4 italic">${c.method} • ${c.glass}</p>
+                    <p class="text-sm text-slate-600 mb-4 italic">"${c.taste}"</p>
+                    <ul class="mb-4 space-y-0">${ingredientsHtml}</ul>
+                    <div class="mt-auto pt-4 flex flex-wrap gap-1">${tagsHtml}</div>
+                </div>
+            `;
+            return div;
+        }
+
+        function filterCocktails() {
+            const term = searchInput.value.toLowerCase();
+            const fCat = filters.cat.value;
+            const fRum = filters.rum.value;
+            const fDiff = filters.diff.value;
+            grid.innerHTML = '';
+            let count = 0;
+            cocktails.forEach(c => {
+                const matchSearch = c.name.toLowerCase().includes(term) || c.ings.some(i => i.toLowerCase().includes(term)) || c.tags.some(t => t.toLowerCase().includes(term));
+                const matchCat = fCat === "all" || c.cat == fCat;
+                const matchRum = fRum === "all" || c.rum === fRum || (fRum==='blanc' && c.rum.includes('blanc'));
+                const matchDiff = fDiff === "all" || c.diff === fDiff;
+                if (matchSearch && matchCat && matchRum && matchDiff) { grid.appendChild(renderCard(c)); count++; }
+            });
+            noResults.classList.toggle('hidden', count > 0);
+        }
+
+        searchInput.addEventListener('input', filterCocktails);
+        filters.cat.addEventListener('change', filterCocktails);
+        filters.rum.addEventListener('change', filterCocktails);
+        filters.diff.addEventListener('change', filterCocktails);
+        filterCocktails();
+    </script>
+</body>
+</html>

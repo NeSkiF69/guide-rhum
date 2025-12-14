@@ -1,0 +1,5 @@
+{
+  "name": "Le Grand Guide du Rhum",
+  "description": "Une encyclopédie interactive de 60 cocktails au rhum, incluant des classiques, des créations originales et des recettes Tiki, le tout dans une interface élégante et sans framework.",
+  "requestFramePermissions": []
+}
